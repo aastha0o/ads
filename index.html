@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himalayan Discovery | Premium Expeditions</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    colors: {
+                        stone: { 50: '#fafaf9', 100: '#f5f5f4', 200: '#e7e5e4', 300: '#d6d3d1', 800: '#292524', 900: '#1c1917' },
+                        amber: { 500: '#f59e0b', 600: '#d97706', 700: '#b45309' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fafaf9; color: #292524; }
+        h1, h2, h3, h4, h5, h6, .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Routing & Display */
+        .page-section { display: none; opacity: 0; transition: opacity 0.5s ease-in-out; }
+        .page-section.active { display: block; opacity: 1; }
+
+        /* Reveal Animations */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Header Transitions */
+        #main-header { transition: all 0.4s ease; }
+        .header-scrolled { background-color: rgba(250, 250, 249, 0.98) !important; box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding-top: 1rem !important; padding-bottom: 1rem !important; }
+        .header-scrolled .nav-link { color: #292524 !important; }
+        .header-scrolled .logo-text { color: #d97706 !important; }
+
+        /* Custom Accordion (FAQ) */
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        
+        /* Forms */
+        .input-error { border-color: #ef4444 !important; }
+        .error-msg { color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem; display: none; }
+        .error-msg.active { display: block; }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- NAVIGATION -->
+    <header id="main-header" class="fixed w-full z-50 top-0 py-6 text-white bg-transparent">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <a href="#" onclick="navigate('home')" class="logo-text font-serif text-2xl font-bold tracking-wider text-amber-500 transition-colors z-50">
+                Himalayan<span class="text-white nav-link">Discovery</span>
+            </a>
+            
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex gap-8 font-medium text-sm items-center">
+                <button onclick="navigate('home')" class="nav-link hover:text-amber-500 transition-colors">Home</button>
+                <button onclick="navigate('destinations')" class="nav-link hover:text-amber-500 transition-colors">Destinations</button>
+                <button onclick="navigate('gear')" class="nav-link hover:text-amber-500 transition-colors">Gear Guide</button>
+                <button onclick="navigate('journal')" class="nav-link hover:text-amber-500 transition-colors">Journal</button>
+                <button onclick="navigate('about')" class="nav-link hover:text-amber-500 transition-colors">About</button>
+                <button onclick="navigate('booking')" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-sm transition-colors border-none">Book a Trek</button>
+            </nav>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="lg:hidden text-3xl nav-link z-50" id="mobile-menu-btn">&equiv;</button>
+        </div>
+
+        <!-- Mobile Nav Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 bg-stone-900 text-stone-100 hidden flex-col items-center justify-center gap-6 text-xl z-40 opacity-0 transition-opacity duration-300">
+            <button onclick="navigate('home')" class="hover:text-amber-500">Home</button>
+            <button onclick="navigate('destinations')" class="hover:text-amber-500">Destinations</button>
+            <button onclick="navigate('gear')" class="hover:text-amber-500">Gear Guide</button>
+            <button onclick="navigate('sustainability')" class="hover:text-amber-500">Sustainability</button>
+            <button onclick="navigate('journal')" class="hover:text-amber-500">Journal</button>
+            <button onclick="navigate('faq')" class="hover:text-amber-500">FAQ</button>
+            <button onclick="navigate('about')" class="hover:text-amber-500">About</button>
+            <button onclick="navigate('contact')" class="hover:text-amber-500">Contact</button>
+            <button onclick="navigate('booking')" class="text-amber-500 font-serif text-2xl mt-4">Book Now</button>
+        </div>
+    </header>
+
+    <!-- 1. HOME PAGE -->
+    <main id="home" class="page-section active">
+        <section class="relative h-screen flex items-center justify-center text-center">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=2000&auto=format&fit=crop" alt="Himalayas" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-stone-900/40"></div>
+            </div>
+            <div class="relative z-10 max-w-4xl px-6 reveal">
+                <span class="text-amber-500 uppercase tracking-[0.3em] text-sm font-semibold mb-4 block">Premium Alpine Expeditions</span>
+                <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 drop-shadow-lg">Touch the Sky in the Himalayas</h1>
+                <p class="text-lg md:text-xl text-stone-200 mb-10 font-light max-w-2xl mx-auto drop-shadow-md">Experience curated treks to the roof of the world. Immerse yourself in the culture, scale the peaks, and find your peace with world-class Sherpa guides.</p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="navigate('destinations')" class="bg-amber-600 hover:bg-amber-700 text-white px-8 py-4 rounded-sm font-medium tracking-wide transition-colors">Explore Journeys</button>
+                    <button onclick="navigate('journal')" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/30 px-8 py-4 rounded-sm font-medium tracking-wide transition-colors hidden sm:block">Read Journal</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl font-serif text-stone-800">Featured Expeditions</h2>
+                    <p class="text-stone-600 mt-4 max-w-2xl mx-auto">Hand-selected routes balancing physical challenge with profound cultural immersion.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <!-- Featured 1 -->
+                    <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal cursor-pointer" onclick="navigate('trek-details')">
+                        <div class="relative h-72 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="EBC">
+                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
+                                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">14 Days</span>
+                                <h3 class="text-2xl font-serif mt-1">Everest Base Camp</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Featured 2 -->
+                    <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal delay-100 cursor-pointer" onclick="navigate('destinations')">
+                        <div class="relative h-72 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Annapurna">
+                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
+                                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">16 Days</span>
+                                <h3 class="text-2xl font-serif mt-1">Annapurna Circuit</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Featured 3 -->
+                    <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal delay-200 cursor-pointer" onclick="navigate('destinations')">
+                        <div class="relative h-72 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1605640840469-650a255959aa?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mustang">
+                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
+                                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">12 Days</span>
+                                <h3 class="text-2xl font-serif mt-1">Upper Mustang</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-12 reveal delay-300">
+                    <button onclick="navigate('destinations')" class="text-stone-800 font-medium hover:text-amber-600 transition-colors border-b border-stone-800 hover:border-amber-600 pb-1">View All Destinations &rarr;</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 2. DESTINATIONS PAGE -->
+    <main id="destinations" class="page-section">
+        <section class="pt-36 pb-16 bg-stone-100 border-b border-stone-200">
+            <div class="max-w-7xl mx-auto px-6 text-center reveal">
+                <h1 class="text-5xl font-serif text-stone-800 mb-4">Our Destinations</h1>
+                <p class="text-stone-600 max-w-2xl mx-auto">Filter by difficulty to find your perfect Himalayan adventure. Every journey is fully supported.</p>
+            </div>
+        </section>
+
+        <section class="py-16 bg-stone-50 min-h-screen">
+            <div class="max-w-7xl mx-auto px-6">
+                <!-- Filter -->
+                <div class="flex flex-wrap justify-center gap-4 mb-16 reveal" id="filter-container">
+                    <button class="filter-btn active bg-stone-800 text-white px-6 py-2 rounded-full text-sm font-medium transition" data-filter="all">All Treks</button>
+                    <button class="filter-btn bg-white border border-stone-300 text-stone-600 px-6 py-2 rounded-full text-sm font-medium hover:border-amber-500 transition" data-filter="moderate">Moderate</button>
+                    <button class="filter-btn bg-white border border-stone-300 text-stone-600 px-6 py-2 rounded-full text-sm font-medium hover:border-amber-500 transition" data-filter="challenging">Challenging</button>
+                </div>
+
+                <!-- Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="destinations-grid">
+                    <!-- Dest 1 -->
+                    <div class="dest-card challenging bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
+                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
+                        <div class="p-8 flex-grow flex flex-col">
+                            <span class="text-xs font-bold uppercase text-red-600 tracking-wider mb-2">Challenging • 14 Days</span>
+                            <h3 class="text-2xl font-serif mb-3">Everest Base Camp</h3>
+                            <p class="text-stone-600 text-sm mb-6 flex-grow">Follow the footsteps of legends to the base of the world's highest peak. A dramatic, high-altitude pilgrimage.</p>
+                            <div class="flex justify-between items-center mt-auto">
+                                <span class="font-serif text-lg text-stone-800">$2,400</span>
+                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Dest 2 -->
+                    <div class="dest-card challenging bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
+                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
+                        <div class="p-8 flex-grow flex flex-col">
+                            <span class="text-xs font-bold uppercase text-red-600 tracking-wider mb-2">Challenging • 16 Days</span>
+                            <h3 class="text-2xl font-serif mb-3">Annapurna Circuit</h3>
+                            <p class="text-stone-600 text-sm mb-6 flex-grow">Cross the mighty Thorong La Pass. Journey from jungle valleys to arid high-altitude deserts.</p>
+                            <div class="flex justify-between items-center mt-auto">
+                                <span class="font-serif text-lg text-stone-800">$2,100</span>
+                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Dest 3 -->
+                    <div class="dest-card moderate bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
+                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1605640840469-650a255959aa?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
+                        <div class="p-8 flex-grow flex flex-col">
+                            <span class="text-xs font-bold uppercase text-amber-500 tracking-wider mb-2">Moderate • 12 Days</span>
+                            <h3 class="text-2xl font-serif mb-3">Upper Mustang</h3>
+                            <p class="text-stone-600 text-sm mb-6 flex-grow">Explore the forbidden kingdom. Ancient monasteries, cliff dwellings, and stark Tibetan landscapes.</p>
+                            <div class="flex justify-between items-center mt-auto">
+                                <span class="font-serif text-lg text-stone-800">$2,800</span>
+                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Dest 4 -->
+                    <div class="dest-card moderate bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
+                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
+                        <div class="p-8 flex-grow flex flex-col">
+                            <span class="text-xs font-bold uppercase text-amber-500 tracking-wider mb-2">Moderate • 10 Days</span>
+                            <h3 class="text-2xl font-serif mb-3">Langtang Valley</h3>
+                            <p class="text-stone-600 text-sm mb-6 flex-grow">The valley of glaciers. A shorter, deeply rewarding trek through ancient forests and sweeping alpine valleys.</p>
+                            <div class="flex justify-between items-center mt-auto">
+                                <span class="font-serif text-lg text-stone-800">$1,600</span>
+                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Dest 5 -->
+                    <div class="dest-card challenging bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
+                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1543637827-023a1a1ff134?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
+                        <div class="p-8 flex-grow flex flex-col">
+                            <span class="text-xs font-bold uppercase text-red-600 tracking-wider mb-2">Challenging • 18 Days</span>
+                            <h3 class="text-2xl font-serif mb-3">Manaslu Circuit</h3>
+                            <p class="text-stone-600 text-sm mb-6 flex-grow">A wild, remote alternative to Annapurna. Circumnavigate the 8th highest peak in the world.</p>
+                            <div class="flex justify-between items-center mt-auto">
+                                <span class="font-serif text-lg text-stone-800">$2,500</span>
+                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 3. TREK DETAILS (EBC) -->
+    <main id="trek-details" class="page-section">
+        <section class="relative h-[60vh] flex items-end pb-16">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-900 via-stone-900/40 to-transparent"></div>
+            </div>
+            <div class="relative z-10 max-w-7xl mx-auto px-6 w-full reveal">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div>
+                        <span class="text-amber-500 font-bold tracking-widest uppercase text-sm mb-2 block">Khumbu Region, Nepal</span>
+                        <h1 class="text-5xl md:text-6xl font-serif text-white mb-2">Everest Base Camp</h1>
+                        <p class="text-stone-300 text-lg">14 Days • Max Elevation: 5,364m (17,598ft)</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md p-6 rounded-sm border border-white/20 text-white min-w-[300px]">
+                        <div class="flex justify-between mb-4"><span class="text-stone-300">Price</span><span class="font-serif text-xl">$2,400</span></div>
+                        <div class="flex justify-between mb-6"><span class="text-stone-300">Difficulty</span><span class="text-red-400 font-medium">Challenging</span></div>
+                        <button onclick="navigate('booking')" class="w-full bg-amber-600 hover:bg-amber-700 py-3 rounded-sm font-medium transition">Book This Trek</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-16">
+                <div class="lg:col-span-2 reveal">
+                    <h2 class="text-3xl font-serif text-stone-800 mb-6">The Experience</h2>
+                    <p class="text-stone-600 leading-relaxed mb-8">The Everest Base Camp trek is arguably the most famous trekking route in the world. This is a journey through the heartland of the Sherpa people, taking you past ancient monasteries, over suspension bridges draped in prayer flags, and up into the thin, crystalline air of the high Himalayas.</p>
+                    
+                    <h3 class="text-2xl font-serif text-stone-800 mb-6 mt-12">Detailed Itinerary</h3>
+                    <div class="space-y-8">
+                        <div class="border-l-2 border-amber-500 pl-6 relative">
+                            <div class="absolute w-4 h-4 bg-amber-500 rounded-full -left-[9px] top-1 border-4 border-stone-50"></div>
+                            <h4 class="font-serif text-xl text-stone-800">Day 1-2: Arrival & Flight to Lukla</h4>
+                            <p class="text-stone-500 text-sm mb-2">Elev: 2,860m</p>
+                            <p class="text-stone-600">Arrive in Kathmandu. The next morning, take the thrilling twin-otter flight to Lukla. Begin the short trek to Phakding to acclimatize.</p>
+                        </div>
+                        <div class="border-l-2 border-amber-500 pl-6 relative">
+                            <div class="absolute w-4 h-4 bg-amber-500 rounded-full -left-[9px] top-1 border-4 border-stone-50"></div>
+                            <h4 class="font-serif text-xl text-stone-800">Day 3-4: Namche Bazaar</h4>
+                            <p class="text-stone-500 text-sm mb-2">Elev: 3,440m</p>
+                            <p class="text-stone-600">Cross the famous Hillary Suspension Bridge and climb steeply to Namche Bazaar, the Sherpa capital. We spend two nights here for critical acclimatization.</p>
+                        </div>
+                        <div class="border-l-2 border-stone-300 pl-6 relative">
+                            <div class="absolute w-4 h-4 bg-stone-300 rounded-full -left-[9px] top-1 border-4 border-stone-50"></div>
+                            <h4 class="font-serif text-xl text-stone-800">Day 5-8: Tengboche & Dingboche</h4>
+                            <p class="text-stone-500 text-sm mb-2">Elev: 4,410m</p>
+                            <p class="text-stone-600">Trek past the stunning Tengboche Monastery with panoramic views of Ama Dablam. Break the tree line as we approach the glacial moraines of Dingboche.</p>
+                        </div>
+                        <div class="border-l-2 border-stone-300 pl-6 relative pb-2">
+                            <div class="absolute w-4 h-4 bg-stone-300 rounded-full -left-[9px] top-1 border-4 border-stone-50"></div>
+                            <h4 class="font-serif text-xl text-stone-800">Day 9-14: Base Camp, Kala Patthar & Return</h4>
+                            <p class="text-stone-500 text-sm mb-2">Elev: 5,364m</p>
+                            <p class="text-stone-600">Navigate the Khumbu Glacier to reach Base Camp. The next morning, summit Kala Patthar (5,545m) for the definitive sunrise view of Everest before descending back to Lukla.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 space-y-8 reveal delay-100">
+                    <div class="bg-white p-6 shadow-sm rounded-sm">
+                        <h4 class="font-serif text-xl text-stone-800 mb-4">What's Included</h4>
+                        <ul class="space-y-3 text-stone-600 text-sm">
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Domestic flights (KTM-Lukla-KTM)</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Premium teahouse accommodation</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> All meals on the trek</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Licensed Sherpa Guide (1:4 ratio)</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> Porter service (1 per 2 trekkers)</li>
+                            <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> All national park permits</li>
+                        </ul>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=600&auto=format&fit=crop" class="w-full rounded-sm shadow-sm">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 4. BOOKING PAGE -->
+    <main id="booking" class="page-section">
+        <section class="pt-36 pb-24 bg-stone-100 min-h-screen">
+            <div class="max-w-3xl mx-auto px-6 reveal">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl font-serif text-stone-800 mb-4">Secure Your Expedition</h1>
+                    <p class="text-stone-600">Complete the form below to initiate your booking. No payment is required until dates are confirmed by our team.</p>
+                </div>
+
+                <div class="bg-white p-8 md:p-12 rounded-sm shadow-md">
+                    <form id="booking-form" novalidate>
+                        <h3 class="text-xl font-serif text-stone-800 mb-6 border-b pb-2">1. Trip Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-1">Select Trek</label>
+                                <select id="b-trek" class="w-full px-4 py-3 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none bg-white">
+                                    <option value="">-- Choose Destination --</option>
+                                    <option value="ebc">Everest Base Camp ($2,400)</option>
+                                    <option value="annapurna">Annapurna Circuit ($2,100)</option>
+                                    <option value="mustang">Upper Mustang ($2,800)</option>
+                                </select>
+                                <span class="error-msg" id="err-btrek">Please select a trek.</span>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-1">Preferred Month</label>
+                                <select id="b-month" class="w-full px-4 py-3 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none bg-white">
+                                    <option value="">-- Choose Month --</option>
+                                    <option value="mar">March (Spring)</option>
+                                    <option value="apr">April (Spring)</option>
+                                    <option value="may">May (Spring)</option>
+                                    <option value="oct">October (Autumn)</option>
+                                    <option value="nov">November (Autumn)</option>
+                                </select>
+                                <span class="error-msg" id="err-bmonth">Please select a month.</span>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-1">Number of Trekkers</label>
+                                <input type="number" id="b-pax" min="1" max="12" value="1" class="w-full px-4 py-3 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-serif text-stone-800 mb-6 border-b pb-2">2. Lead Traveler Info</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-1">First Name</label>
+                                <input type="text" id="b-fname" class="w-full px-4 py-3 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none">
+                                <span class="error-msg" id="err-bfname">First name required.</span>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-1">Last Name</label>
+                                <input type="text" id="b-lname" class="w-full px-4 py-3 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none">
+                                <span class="error-msg" id="err-blname">Last name required.</span>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-stone-700 mb-1">Email Address</label>
+                                <input type="email" id="b-email" class="w-full px-4 py-3 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none">
+                                <span class="error-msg" id="err-bemail">Valid email required.</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-4 rounded-sm transition-colors text-lg mt-4">Request Booking</button>
+                        
+                        <div id="booking-success" class="hidden mt-6 p-6 bg-stone-900 text-white text-center rounded-sm border-t-4 border-amber-500">
+                            <h4 class="font-serif text-xl mb-2 text-amber-500">Request Received!</h4>
+                            <p class="text-stone-300 text-sm">Your booking request has been securely submitted. An expedition manager will email you within 24 hours to confirm dates and arrange deposit.</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 5. GEAR GUIDE PAGE -->
+    <main id="gear" class="page-section">
+        <section class="pt-36 pb-16 bg-stone-900 text-white text-center">
+            <div class="max-w-4xl mx-auto px-6 reveal">
+                <h1 class="text-5xl font-serif mb-4">Expedition Gear Guide</h1>
+                <p class="text-stone-400">High-altitude environments demand the right equipment. Pack smart, pack light, and prepare for temperature extremes.</p>
+            </div>
+        </section>
+        <section class="py-16 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="reveal">
+                    <h3 class="text-2xl font-serif text-stone-800 mb-4 border-b-2 border-amber-500 pb-2 inline-block">Clothing (Layering)</h3>
+                    <ul class="space-y-4 text-stone-600 mt-6">
+                        <li><strong class="text-stone-800 block">Base Layers</strong> 2-3 pairs of moisture-wicking merino wool tops and bottoms.</li>
+                        <li><strong class="text-stone-800 block">Trekking Shirts & Pants</strong> 2 pairs of lightweight, quick-dry pants. 3 synthetic t-shirts.</li>
+                        <li><strong class="text-stone-800 block">Insulation</strong> 1 heavy down jacket (rated to -20°C) and 1 fleece mid-layer.</li>
+                        <li><strong class="text-stone-800 block">Shell Layer</strong> Gore-Tex or similar waterproof/windproof jacket and pants.</li>
+                    </ul>
+                </div>
+                <div class="reveal delay-100">
+                    <h3 class="text-2xl font-serif text-stone-800 mb-4 border-b-2 border-amber-500 pb-2 inline-block">Footwear & Hardware</h3>
+                    <ul class="space-y-4 text-stone-600 mt-6">
+                        <li><strong class="text-stone-800 block">Trekking Boots</strong> Well broken-in, waterproof, with rigid ankle support.</li>
+                        <li><strong class="text-stone-800 block">Camp Shoes</strong> Lightweight sneakers or crocs for teahouse evenings.</li>
+                        <li><strong class="text-stone-800 block">Sleeping Bag</strong> Four-season bag (rated to -15°C) and a silk liner.</li>
+                        <li><strong class="text-stone-800 block">Backpack & Duffel</strong> 40L daypack for you; we provide the 80L duffel for your porter.</li>
+                    </ul>
+                </div>
+                <div class="reveal delay-200">
+                    <h3 class="text-2xl font-serif text-stone-800 mb-4 border-b-2 border-amber-500 pb-2 inline-block">Accessories & Meds</h3>
+                    <ul class="space-y-4 text-stone-600 mt-6">
+                        <li><strong class="text-stone-800 block">Headwear & Hands</strong> Warm beanie, sun hat, UV-blocking sunglasses, lightweight gloves, and heavy down mittens.</li>
+                        <li><strong class="text-stone-800 block">Hydration</strong> Two 1L Nalgene bottles and water purification tablets.</li>
+                        <li><strong class="text-stone-800 block">Personal First Aid</strong> Diamox (altitude), ibuprofen, blister tape, and rehydration salts.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 6. SUSTAINABILITY PAGE -->
+    <main id="sustainability" class="page-section">
+        <section class="py-32 bg-stone-100">
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <span class="text-amber-600 font-bold tracking-wider uppercase text-sm mb-2 block">Our Commitment</span>
+                    <h1 class="text-4xl md:text-5xl font-serif text-stone-800 mb-6">Leave No Trace. Support Local.</h1>
+                    <p class="text-stone-600 mb-6 leading-relaxed">The Himalayas are fragile. Over-tourism and climate change are drastically altering these landscapes and the communities that call them home. Himalayan Discovery was built on a foundational promise to protect this environment.</p>
+                    <ul class="space-y-4 text-stone-600 mt-8">
+                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></div>
+                            <div><strong class="block text-stone-800">Zero Single-Use Plastics</strong> We provide filtered boiling water daily, eliminating the need for plastic bottles on the trail.</div>
+                        </li>
+                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></div>
+                            <div><strong class="block text-stone-800">Sherpa Welfare Fund</strong> We pay our guides and porters 30% above the industry average and provide full health/rescue insurance.</div>
+                        </li>
+                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></div>
+                            <div><strong class="block text-stone-800">Carbon Offsetting</strong> Every flight taken as part of our itineraries is offset through local reforestation projects in the Terai region.</div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="reveal delay-100">
+                    <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=1000&auto=format&fit=crop" class="rounded-sm shadow-xl w-full object-cover h-[600px]" alt="Sherpa looking at mountains">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 7. JOURNAL / GALLERY PAGE -->
+    <main id="journal" class="page-section">
+        <section class="pt-36 pb-16 bg-stone-50 text-center">
+            <div class="max-w-4xl mx-auto px-6 reveal">
+                <h1 class="text-5xl font-serif text-stone-800 mb-4">Field Notes & Gallery</h1>
+                <p class="text-stone-600">Visual stories from the roof of the world. Captured by our guides and guests.</p>
+            </div>
+        </section>
+        <section class="pb-24 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-6">
+                <!-- Masonry-style CSS Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[250px]">
+                    <div class="reveal bg-stone-200 rounded-sm overflow-hidden md:col-span-2 md:row-span-2 relative group">
+                        <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=1200&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-6 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif text-xl">Dawn at Kala Patthar</h4></div>
+                    </div>
+                    <div class="reveal delay-100 bg-stone-200 rounded-sm overflow-hidden relative group">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-4 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif">Sherpa Portrait</h4></div>
+                    </div>
+                    <div class="reveal delay-200 bg-stone-200 rounded-sm overflow-hidden relative group">
+                        <img src="https://images.unsplash.com/photo-1543637827-023a1a1ff134?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-4 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif">Suspension Bridges</h4></div>
+                    </div>
+                    <div class="reveal bg-stone-200 rounded-sm overflow-hidden relative group">
+                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                    <div class="reveal delay-100 bg-stone-200 rounded-sm overflow-hidden md:col-span-2 relative group">
+                        <img src="https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=1200&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-6 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif text-xl">Thorong La Pass Approach</h4></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 8. FAQ PAGE -->
+    <main id="faq" class="page-section">
+        <section class="pt-36 pb-24 bg-white min-h-screen">
+            <div class="max-w-3xl mx-auto px-6 reveal">
+                <h1 class="text-4xl font-serif text-stone-800 mb-2 text-center">Frequently Asked Questions</h1>
+                <p class="text-stone-600 text-center mb-12">Everything you need to know before you lace up your boots.</p>
+                
+                <div class="space-y-4">
+                    <details class="bg-stone-50 border border-stone-200 rounded-sm group">
+                        <summary class="font-medium p-6 text-stone-800 flex justify-between items-center select-none">
+                            Do I need prior mountaineering experience?
+                            <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
+                            For our trekking itineraries (like EBC or Annapurna), no technical mountaineering experience is required. You do not need to know how to use ropes or crampons. However, a high level of physical fitness and stamina is absolutely essential due to long hiking days and high altitudes.
+                        </div>
+                    </details>
+                    
+                    <details class="bg-stone-50 border border-stone-200 rounded-sm group">
+                        <summary class="font-medium p-6 text-stone-800 flex justify-between items-center select-none">
+                            How do you handle altitude sickness?
+                            <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
+                            Our itineraries are specifically designed with slow ascents and built-in acclimatization days to minimize risk. Our guides are trained in Wilderness First Aid, carry pulse oximeters to check your oxygen levels daily, and carry comprehensive medical kits. If severe symptoms occur, we facilitate immediate descent or helicopter evacuation.
+                        </div>
+                    </details>
+
+                    <details class="bg-stone-50 border border-stone-200 rounded-sm group">
+                        <summary class="font-medium p-6 text-stone-800 flex justify-between items-center select-none">
+                            What is the food and accommodation like?
+                            <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
+                            We use premium "teahouses" (mountain lodges) along the routes. While basic by Western city standards, they are cozy and warm. Rooms are typically twin-share. Food is hearty and plentiful, ranging from traditional Dal Bhat (lentil soup and rice) to pasta, potatoes, and soups. We ensure all food is prepared safely.
+                        </div>
+                    </details>
+                    
+                    <details class="bg-stone-50 border border-stone-200 rounded-sm group">
+                        <summary class="font-medium p-6 text-stone-800 flex justify-between items-center select-none">
+                            Do I need a visa for Nepal?
+                            <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
+                        </summary>
+                        <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
+                            Yes. Most nationalities can obtain a visa on arrival at Tribhuvan International Airport in Kathmandu. You will need a passport valid for at least 6 months, passport-sized photos, and cash (USD) to pay the visa fee (approx $50 for 30 days).
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 9. ABOUT PAGE -->
+    <main id="about" class="page-section">
+        <section class="pt-36 pb-24 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <h1 class="text-4xl md:text-5xl font-serif text-stone-800 mb-6">Born from a reverence for the high peaks.</h1>
+                    <p class="text-stone-600 mb-6 leading-relaxed">Himalayan Discovery was founded by a team of veteran mountaineers and local Sherpa guides. We noticed a gap in the industry: travel was either too rugged, sacrificing safety and comfort, or too sterile, stripping away the raw beauty of the mountains.</p>
+                    <p class="text-stone-600 leading-relaxed">We bridge that gap. We offer premium, ethically sourced, and sustainably operated treks that honor the local environment while providing world-class logistical support.</p>
+                </div>
+                <div class="reveal delay-100">
+                    <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1000&auto=format&fit=crop" class="rounded-sm shadow-xl w-full" alt="Mountaineer">
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 bg-white border-t border-stone-200">
+            <div class="max-w-7xl mx-auto px-6 text-center">
+                <div class="mb-16 reveal">
+                    <h2 class="text-4xl font-serif text-stone-800">Meet Leadership</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="reveal">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop" class="w-48 h-48 rounded-full object-cover mx-auto mb-6 shadow-md grayscale hover:grayscale-0 transition-all duration-500">
+                        <h3 class="text-xl font-serif font-semibold">David Ridge</h3>
+                        <p class="text-amber-600 text-sm mb-3">Founder & Lead Guide</p>
+                        <p class="text-stone-600 text-sm">Summited Everest 4 times. Oversees all high-altitude logistics.</p>
+                    </div>
+                    <div class="reveal delay-100">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop" class="w-48 h-48 rounded-full object-cover mx-auto mb-6 shadow-md grayscale hover:grayscale-0 transition-all duration-500">
+                        <h3 class="text-xl font-serif font-semibold">Elena Rostova</h3>
+                        <p class="text-amber-600 text-sm mb-3">Expedition Coordinator</p>
+                        <p class="text-stone-600 text-sm">Ensures seamless travel, permits, and luxury base camp setups.</p>
+                    </div>
+                    <div class="reveal delay-200">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop" class="w-48 h-48 rounded-full object-cover mx-auto mb-6 shadow-md grayscale hover:grayscale-0 transition-all duration-500">
+                        <h3 class="text-xl font-serif font-semibold">Pasang Sherpa</h3>
+                        <p class="text-amber-600 text-sm mb-3">Head of Local Operations</p>
+                        <p class="text-stone-600 text-sm">Born in Namche Bazaar. Leads our local crew and cultural immersion.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 10. CONTACT PAGE -->
+    <main id="contact" class="page-section">
+        <section class="pt-36 pb-24 bg-stone-100 min-h-screen">
+            <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16">
+                <div class="reveal">
+                    <h1 class="text-4xl md:text-5xl font-serif text-stone-800 mb-6">Get in touch.</h1>
+                    <p class="text-stone-600 mb-10">Have questions not answered in our FAQ? Our expedition coordinators are here to help.</p>
+                    
+                    <div class="space-y-8">
+                        <div class="flex items-start">
+                            <div class="text-amber-600 text-xl mr-4 mt-1">📍</div>
+                            <div>
+                                <h4 class="font-serif font-semibold text-stone-800">Kathmandu Headquarters</h4>
+                                <p class="text-stone-600 text-sm mt-1">Thamel Marg, Block B<br>Kathmandu 44600, Nepal</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="text-amber-600 text-xl mr-4 mt-1">✉️</div>
+                            <div>
+                                <h4 class="font-serif font-semibold text-stone-800">Email</h4>
+                                <p class="text-stone-600 text-sm mt-1">expeditions@himalayandiscovery.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="text-amber-600 text-xl mr-4 mt-1">📞</div>
+                            <div>
+                                <h4 class="font-serif font-semibold text-stone-800">Global Phone</h4>
+                                <p class="text-stone-600 text-sm mt-1">+977 1 442 5555</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-sm shadow-md reveal delay-100">
+                    <form id="contact-form" novalidate>
+                        <div class="mb-5">
+                            <label class="block text-sm font-medium text-stone-700 mb-1">Name</label>
+                            <input type="text" id="c-name" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none transition">
+                            <span class="error-msg" id="err-cname">Name is required.</span>
+                        </div>
+                        <div class="mb-5">
+                            <label class="block text-sm font-medium text-stone-700 mb-1">Email</label>
+                            <input type="email" id="c-email" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none transition">
+                            <span class="error-msg" id="err-cemail">Valid email is required.</span>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-stone-700 mb-1">Message</label>
+                            <textarea id="c-msg" rows="5" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none transition"></textarea>
+                            <span class="error-msg" id="err-cmsg">Message is required.</span>
+                        </div>
+                        <button type="submit" class="w-full bg-stone-900 hover:bg-stone-800 text-white font-medium py-3 rounded-sm transition-colors">Send Message</button>
+                        <div id="contact-success" class="hidden mt-4 p-4 bg-green-50 text-green-700 text-sm rounded-sm border border-green-200">
+                            Message sent successfully. We will reply shortly.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER (Contains links to all 10 pages) -->
+    <footer class="bg-stone-900 text-stone-400 py-16 border-t border-stone-800">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div class="col-span-1 md:col-span-2">
+                <a href="#" onclick="navigate('home')" class="font-serif text-2xl font-bold tracking-wider text-amber-500 mb-4 inline-block">
+                    Himalayan<span class="text-white">Discovery</span>
+                </a>
+                <p class="text-sm mt-4 max-w-sm">Elevating the standard of high-altitude trekking. Sustainable, premium, and deeply authentic journeys to the roof of the world.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-serif font-semibold mb-4">Explore</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><button onclick="navigate('home')" class="hover:text-amber-500 transition-colors">Home</button></li>
+                    <li><button onclick="navigate('destinations')" class="hover:text-amber-500 transition-colors">Destinations</button></li>
+                    <li><button onclick="navigate('journal')" class="hover:text-amber-500 transition-colors">Journal & Gallery</button></li>
+                    <li><button onclick="navigate('about')" class="hover:text-amber-500 transition-colors">About Us</button></li>
+                    <li><button onclick="navigate('contact')" class="hover:text-amber-500 transition-colors">Contact</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-serif font-semibold mb-4">Resources</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><button onclick="navigate('booking')" class="hover:text-amber-500 transition-colors">Book a Trek</button></li>
+                    <li><button onclick="navigate('gear')" class="hover:text-amber-500 transition-colors">Gear Guide</button></li>
+                    <li><button onclick="navigate('sustainability')" class="hover:text-amber-500 transition-colors">Sustainability</button></li>
+                    <li><button onclick="navigate('faq')" class="hover:text-amber-500 transition-colors">FAQ</button></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-stone-800 text-xs text-center flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 Himalayan Discovery. All rights reserved.</p>
+            <div class="flex space-x-6">
+                <a href="#" class="hover:text-amber-500">Instagram</a>
+                <a href="#" class="hover:text-amber-500">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS LOGIC -->
+    <script>
+        // 1. ROUTING
+        function navigate(pageId) {
+            document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if(target) target.classList.add('active');
+            window.scrollTo(0, 0);
+            setTimeout(initAnimations, 50);
+            
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('hidden');
+            document.getElementById('mobile-menu').classList.remove('flex', 'opacity-100');
+        }
+
+        // 2. MOBILE MENU TOGGLE
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+                setTimeout(() => menu.classList.add('opacity-100'), 10);
+            } else {
+                menu.classList.remove('opacity-100');
+                setTimeout(() => {
+                    menu.classList.add('hidden');
+                    menu.classList.remove('flex');
+                }, 300);
+            }
+        });
+
+        // 3. STICKY HEADER
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) header.classList.add('header-scrolled');
+            else header.classList.remove('header-scrolled');
+        });
+
+        // 4. ANIMATIONS
+        function initAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('active');
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                el.classList.remove('active'); 
+                observer.observe(el);
+            });
+        }
+        initAnimations();
+
+        // 5. DESTINATIONS FILTER
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const destCards = document.querySelectorAll('.dest-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-stone-800', 'text-white');
+                    b.classList.add('bg-white', 'text-stone-600');
+                });
+                btn.classList.remove('bg-white', 'text-stone-600');
+                btn.classList.add('bg-stone-800', 'text-white');
+
+                const filter = btn.getAttribute('data-filter');
+                destCards.forEach(card => {
+                    if (filter === 'all' || card.classList.contains(filter)) {
+                        card.style.display = 'flex';
+                        setTimeout(() => card.classList.add('active'), 10);
+                    } else {
+                        card.classList.remove('active');
+                        setTimeout(() => card.style.display = 'none', 400);
+                    }
+                });
+            });
+        });
+
+        // 6. FORM VALIDATION HELPER
+        const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        
+        // 6a. Booking Form
+        document.getElementById('booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            let isValid = true;
+            
+            const trek = document.getElementById('b-trek');
+            const month = document.getElementById('b-month');
+            const fname = document.getElementById('b-fname');
+            const lname = document.getElementById('b-lname');
+            const email = document.getElementById('b-email');
+
+            [trek, month, fname, lname, email].forEach(el => el.classList.remove('input-error'));
+            document.querySelectorAll('#booking-form .error-msg').forEach(el => el.classList.remove('active'));
+
+            if (!trek.value) { trek.classList.add('input-error'); document.getElementById('err-btrek').classList.add('active'); isValid = false; }
+            if (!month.value) { month.classList.add('input-error'); document.getElementById('err-bmonth').classList.add('active'); isValid = false; }
+            if (fname.value.trim().length < 2) { fname.classList.add('input-error'); document.getElementById('err-bfname').classList.add('active'); isValid = false; }
+            if (lname.value.trim().length < 2) { lname.classList.add('input-error'); document.getElementById('err-blname').classList.add('active'); isValid = false; }
+            if (!validateEmail(email.value.trim())) { email.classList.add('input-error'); document.getElementById('err-bemail').classList.add('active'); isValid = false; }
+
+            if (isValid) {
+                document.getElementById('booking-success').classList.remove('hidden');
+                e.target.reset();
+            }
+        });
+
+        // 6b. Contact Form
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            let isValid = true;
+            
+            const name = document.getElementById('c-name');
+            const email = document.getElementById('c-email');
+            const msg = document.getElementById('c-msg');
+
+            [name, email, msg].forEach(el => el.classList.remove('input-error'));
+            document.querySelectorAll('#contact-form .error-msg').forEach(el => el.classList.remove('active'));
+
+            if (name.value.trim().length < 2) { name.classList.add('input-error'); document.getElementById('err-cname').classList.add('active'); isValid = false; }
+            if (!validateEmail(email.value.trim())) { email.classList.add('input-error'); document.getElementById('err-cemail').classList.add('active'); isValid = false; }
+            if (msg.value.trim().length < 5) { msg.classList.add('input-error'); document.getElementById('err-cmsg').classList.add('active'); isValid = false; }
+
+            if (isValid) {
+                document.getElementById('contact-success').classList.remove('hidden');
+                e.target.reset();
+            }
+        });
+    </script>
+</body>
+</html>
