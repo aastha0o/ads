@@ -55,6 +55,20 @@
         .input-error { border-color: #ef4444 !important; }
         .error-msg { color: #ef4444; font-size: 0.75rem; margin-top: 0.25rem; display: none; }
         .error-msg.active { display: block; }
+
+        /* Admin Panel */
+        .admin-panel { max-width: 1200px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; }
+        .modal.show { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 0.5rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th, .admin-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e7e5e4; }
+        .admin-table th { background: #f5f5f4; font-weight: 600; }
+        .admin-table tbody tr:hover { background: #fafaf9; }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 <body class="antialiased overflow-x-hidden">
@@ -74,6 +88,7 @@
                 <button onclick="navigate('journal')" class="nav-link hover:text-amber-500 transition-colors">Journal</button>
                 <button onclick="navigate('about')" class="nav-link hover:text-amber-500 transition-colors">About</button>
                 <button onclick="navigate('booking')" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-sm transition-colors border-none">Book a Trek</button>
+                <button onclick="toggleAdminPanel()" class="bg-stone-800 hover:bg-stone-700 text-white px-5 py-2 rounded-sm transition-colors border-none text-xs">Admin</button>
             </nav>
             
             <!-- Mobile Menu Toggle -->
@@ -94,6 +109,152 @@
         </div>
     </header>
 
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="admin-login-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-serif text-stone-800 mb-6">Admin Login</h2>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-stone-700 mb-2">Password</label>
+                <input type="password" id="admin-password" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none">
+            </div>
+            <div class="flex gap-4">
+                <button onclick="adminLogin()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-sm font-medium transition">Login</button>
+                <button onclick="closeAdminLogin()" class="flex-1 bg-stone-300 hover:bg-stone-400 text-stone-800 py-2 rounded-sm font-medium transition">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-panel" class="page-section fixed inset-0 bg-stone-900/90 z-40 overflow-y-auto">
+        <div class="py-8 px-4">
+            <div class="admin-panel mx-auto">
+                <div class="flex justify-between items-center mb-8 bg-stone-800 p-6 rounded-sm">
+                    <h1 class="text-3xl font-serif text-white">Admin Dashboard</h1>
+                    <button onclick="closeAdminPanel()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-sm transition">Close</button>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="bg-white rounded-sm shadow-lg">
+                    <div class="flex border-b border-stone-200 bg-stone-50">
+                        <button onclick="switchAdminTab('destinations')" class="admin-tab active flex-1 py-4 font-medium text-center border-b-2 border-amber-600">Manage Destinations</button>
+                        <button onclick="switchAdminTab('images')" class="admin-tab flex-1 py-4 font-medium text-center border-b-2 border-transparent hover:border-amber-300">Manage Images</button>
+                    </div>
+
+                    <!-- Destinations Tab -->
+                    <div id="destinations-tab" class="admin-tab-content p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-serif text-stone-800">Destinations</h2>
+                            <button onclick="openDestinationModal('add')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-sm font-medium transition">+ Add Destination</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Difficulty</th>
+                                        <th>Days</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="destinations-list">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Images Tab -->
+                    <div id="images-tab" class="admin-tab-content hidden p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-serif text-stone-800">Gallery Images</h2>
+                            <button onclick="openImageModal('add')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-sm font-medium transition">+ Add Image</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="images-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DESTINATION MODAL -->
+    <div id="destination-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-serif text-stone-800 mb-6" id="dest-modal-title">Add Destination</h2>
+            <form id="destination-form">
+                <input type="hidden" id="dest-id">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-stone-700 mb-1">Name</label>
+                    <input type="text" id="dest-name" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-stone-700 mb-1">Description</label>
+                    <textarea id="dest-description" rows="3" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Difficulty</label>
+                        <select id="dest-difficulty" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                            <option value="">Select</option>
+                            <option value="moderate">Moderate</option>
+                            <option value="challenging">Challenging</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Days</label>
+                        <input type="number" id="dest-days" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Price ($)</label>
+                        <input type="number" id="dest-price" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Image URL</label>
+                        <input type="url" id="dest-image" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-sm font-medium transition">Save</button>
+                    <button type="button" onclick="closeDestinationModal()" class="flex-1 bg-stone-300 hover:bg-stone-400 text-stone-800 py-2 rounded-sm font-medium transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- IMAGE MODAL -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-serif text-stone-800 mb-6" id="image-modal-title">Add Image</h2>
+            <form id="image-form">
+                <input type="hidden" id="image-id">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-stone-700 mb-1">Image Title</label>
+                    <input type="text" id="image-title" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-stone-700 mb-1">Image URL</label>
+                    <input type="url" id="image-url" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-stone-700 mb-1">Category</label>
+                    <select id="image-category" class="w-full px-4 py-2 border border-stone-300 rounded-sm focus:ring-1 focus:ring-amber-500 outline-none" required>
+                        <option value="">Select Category</option>
+                        <option value="gallery">Gallery</option>
+                        <option value="featured">Featured</option>
+                    </select>
+                </div>
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-sm font-medium transition">Save</button>
+                    <button type="button" onclick="closeImageModal()" class="flex-1 bg-stone-300 hover:bg-stone-400 text-stone-800 py-2 rounded-sm font-medium transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- 1. HOME PAGE -->
     <main id="home" class="page-section active">
         <section class="relative h-screen flex items-center justify-center text-center">
@@ -104,10 +265,10 @@
             <div class="relative z-10 max-w-4xl px-6 reveal">
                 <span class="text-amber-500 uppercase tracking-[0.3em] text-sm font-semibold mb-4 block">Premium Alpine Expeditions</span>
                 <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 drop-shadow-lg">Touch the Sky in the Himalayas</h1>
-                <p class="text-lg md:text-xl text-stone-200 mb-10 font-light max-w-2xl mx-auto drop-shadow-md">Experience curated treks to the roof of the world. Immerse yourself in the culture, scale the peaks, and find your peace with world-class Sherpa guides.</p>
+                <p class="text-lg md:text-xl text-stone-200 mb-10 font-light max-w-2xl mx-auto drop-shadow-md">Experience curated treks to the roof of the world. Immerse yourself in the culture, scale magnificent peaks, and find yourself among the clouds.</p>
                 <div class="flex gap-4 justify-center">
                     <button onclick="navigate('destinations')" class="bg-amber-600 hover:bg-amber-700 text-white px-8 py-4 rounded-sm font-medium tracking-wide transition-colors">Explore Journeys</button>
-                    <button onclick="navigate('journal')" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/30 px-8 py-4 rounded-sm font-medium tracking-wide transition-colors hidden sm:block">Read Journal</button>
+                    <button onclick="navigate('journal')" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/30 px-8 py-4 rounded-sm font-medium tracking-wide transition-colors">View Gallery</button>
                 </div>
             </div>
         </section>
@@ -118,40 +279,8 @@
                     <h2 class="text-4xl font-serif text-stone-800">Featured Expeditions</h2>
                     <p class="text-stone-600 mt-4 max-w-2xl mx-auto">Hand-selected routes balancing physical challenge with profound cultural immersion.</p>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-                    <!-- Featured 1 -->
-                    <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal cursor-pointer" onclick="navigate('trek-details')">
-                        <div class="relative h-72 overflow-hidden">
-                            <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="EBC">
-                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
-                                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">14 Days</span>
-                                <h3 class="text-2xl font-serif mt-1">Everest Base Camp</h3>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Featured 2 -->
-                    <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal delay-100 cursor-pointer" onclick="navigate('destinations')">
-                        <div class="relative h-72 overflow-hidden">
-                            <img src="https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Annapurna">
-                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
-                                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">16 Days</span>
-                                <h3 class="text-2xl font-serif mt-1">Annapurna Circuit</h3>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Featured 3 -->
-                    <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal delay-200 cursor-pointer" onclick="navigate('destinations')">
-                        <div class="relative h-72 overflow-hidden">
-                            <img src="https://images.unsplash.com/photo-1605640840469-650a255959aa?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Mustang">
-                            <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
-                                <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">12 Days</span>
-                                <h3 class="text-2xl font-serif mt-1">Upper Mustang</h3>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="text-center mt-12 reveal delay-300">
-                    <button onclick="navigate('destinations')" class="text-stone-800 font-medium hover:text-amber-600 transition-colors border-b border-stone-800 hover:border-amber-600 pb-1">View All Destinations &rarr;</button>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10" id="featured-grid">
+                    <!-- Populated by JS -->
                 </div>
             </div>
         </section>
@@ -177,71 +306,7 @@
 
                 <!-- Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="destinations-grid">
-                    <!-- Dest 1 -->
-                    <div class="dest-card challenging bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
-                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
-                        <div class="p-8 flex-grow flex flex-col">
-                            <span class="text-xs font-bold uppercase text-red-600 tracking-wider mb-2">Challenging • 14 Days</span>
-                            <h3 class="text-2xl font-serif mb-3">Everest Base Camp</h3>
-                            <p class="text-stone-600 text-sm mb-6 flex-grow">Follow the footsteps of legends to the base of the world's highest peak. A dramatic, high-altitude pilgrimage.</p>
-                            <div class="flex justify-between items-center mt-auto">
-                                <span class="font-serif text-lg text-stone-800">$2,400</span>
-                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Dest 2 -->
-                    <div class="dest-card challenging bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
-                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
-                        <div class="p-8 flex-grow flex flex-col">
-                            <span class="text-xs font-bold uppercase text-red-600 tracking-wider mb-2">Challenging • 16 Days</span>
-                            <h3 class="text-2xl font-serif mb-3">Annapurna Circuit</h3>
-                            <p class="text-stone-600 text-sm mb-6 flex-grow">Cross the mighty Thorong La Pass. Journey from jungle valleys to arid high-altitude deserts.</p>
-                            <div class="flex justify-between items-center mt-auto">
-                                <span class="font-serif text-lg text-stone-800">$2,100</span>
-                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Dest 3 -->
-                    <div class="dest-card moderate bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
-                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1605640840469-650a255959aa?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
-                        <div class="p-8 flex-grow flex flex-col">
-                            <span class="text-xs font-bold uppercase text-amber-500 tracking-wider mb-2">Moderate • 12 Days</span>
-                            <h3 class="text-2xl font-serif mb-3">Upper Mustang</h3>
-                            <p class="text-stone-600 text-sm mb-6 flex-grow">Explore the forbidden kingdom. Ancient monasteries, cliff dwellings, and stark Tibetan landscapes.</p>
-                            <div class="flex justify-between items-center mt-auto">
-                                <span class="font-serif text-lg text-stone-800">$2,800</span>
-                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Dest 4 -->
-                    <div class="dest-card moderate bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
-                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
-                        <div class="p-8 flex-grow flex flex-col">
-                            <span class="text-xs font-bold uppercase text-amber-500 tracking-wider mb-2">Moderate • 10 Days</span>
-                            <h3 class="text-2xl font-serif mb-3">Langtang Valley</h3>
-                            <p class="text-stone-600 text-sm mb-6 flex-grow">The valley of glaciers. A shorter, deeply rewarding trek through ancient forests and sweeping alpine valleys.</p>
-                            <div class="flex justify-between items-center mt-auto">
-                                <span class="font-serif text-lg text-stone-800">$1,600</span>
-                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Dest 5 -->
-                    <div class="dest-card challenging bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col">
-                        <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1543637827-023a1a1ff134?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover"></div>
-                        <div class="p-8 flex-grow flex flex-col">
-                            <span class="text-xs font-bold uppercase text-red-600 tracking-wider mb-2">Challenging • 18 Days</span>
-                            <h3 class="text-2xl font-serif mb-3">Manaslu Circuit</h3>
-                            <p class="text-stone-600 text-sm mb-6 flex-grow">A wild, remote alternative to Annapurna. Circumnavigate the 8th highest peak in the world.</p>
-                            <div class="flex justify-between items-center mt-auto">
-                                <span class="font-serif text-lg text-stone-800">$2,500</span>
-                                <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Populated by JS -->
                 </div>
             </div>
         </section>
@@ -274,7 +339,7 @@
             <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-16">
                 <div class="lg:col-span-2 reveal">
                     <h2 class="text-3xl font-serif text-stone-800 mb-6">The Experience</h2>
-                    <p class="text-stone-600 leading-relaxed mb-8">The Everest Base Camp trek is arguably the most famous trekking route in the world. This is a journey through the heartland of the Sherpa people, taking you past ancient monasteries, over suspension bridges draped in prayer flags, and up into the thin, crystalline air of the high Himalayas.</p>
+                    <p class="text-stone-600 leading-relaxed mb-8">The Everest Base Camp trek is arguably the most famous trekking route in the world. This is a journey through the heartland of the Sherpa people, past their settlements and monasteries, through forests of rhododendron and fir. The trek culminates at base camp—a gathering point for many mountaineering expeditions.</p>
                     
                     <h3 class="text-2xl font-serif text-stone-800 mb-6 mt-12">Detailed Itinerary</h3>
                     <div class="space-y-8">
@@ -289,18 +354,6 @@
                             <h4 class="font-serif text-xl text-stone-800">Day 3-4: Namche Bazaar</h4>
                             <p class="text-stone-500 text-sm mb-2">Elev: 3,440m</p>
                             <p class="text-stone-600">Cross the famous Hillary Suspension Bridge and climb steeply to Namche Bazaar, the Sherpa capital. We spend two nights here for critical acclimatization.</p>
-                        </div>
-                        <div class="border-l-2 border-stone-300 pl-6 relative">
-                            <div class="absolute w-4 h-4 bg-stone-300 rounded-full -left-[9px] top-1 border-4 border-stone-50"></div>
-                            <h4 class="font-serif text-xl text-stone-800">Day 5-8: Tengboche & Dingboche</h4>
-                            <p class="text-stone-500 text-sm mb-2">Elev: 4,410m</p>
-                            <p class="text-stone-600">Trek past the stunning Tengboche Monastery with panoramic views of Ama Dablam. Break the tree line as we approach the glacial moraines of Dingboche.</p>
-                        </div>
-                        <div class="border-l-2 border-stone-300 pl-6 relative pb-2">
-                            <div class="absolute w-4 h-4 bg-stone-300 rounded-full -left-[9px] top-1 border-4 border-stone-50"></div>
-                            <h4 class="font-serif text-xl text-stone-800">Day 9-14: Base Camp, Kala Patthar & Return</h4>
-                            <p class="text-stone-500 text-sm mb-2">Elev: 5,364m</p>
-                            <p class="text-stone-600">Navigate the Khumbu Glacier to reach Base Camp. The next morning, summit Kala Patthar (5,545m) for the definitive sunrise view of Everest before descending back to Lukla.</p>
                         </div>
                     </div>
                 </div>
@@ -317,7 +370,6 @@
                             <li class="flex items-center"><span class="text-green-500 mr-2">✓</span> All national park permits</li>
                         </ul>
                     </div>
-                    <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=600&auto=format&fit=crop" class="w-full rounded-sm shadow-sm">
                 </div>
             </div>
         </section>
@@ -442,21 +494,21 @@
                 <div class="reveal">
                     <span class="text-amber-600 font-bold tracking-wider uppercase text-sm mb-2 block">Our Commitment</span>
                     <h1 class="text-4xl md:text-5xl font-serif text-stone-800 mb-6">Leave No Trace. Support Local.</h1>
-                    <p class="text-stone-600 mb-6 leading-relaxed">The Himalayas are fragile. Over-tourism and climate change are drastically altering these landscapes and the communities that call them home. Himalayan Discovery was built on a foundational promise to protect this environment.</p>
+                    <p class="text-stone-600 mb-6 leading-relaxed">The Himalayas are fragile. Over-tourism and climate change are drastically altering these landscapes and the communities that call them home.</p>
                     <ul class="space-y-4 text-stone-600 mt-8">
-                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></div>
+                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><span>✓</span></div>
                             <div><strong class="block text-stone-800">Zero Single-Use Plastics</strong> We provide filtered boiling water daily, eliminating the need for plastic bottles on the trail.</div>
                         </li>
-                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></div>
+                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><span>✓</span></div>
                             <div><strong class="block text-stone-800">Sherpa Welfare Fund</strong> We pay our guides and porters 30% above the industry average and provide full health/rescue insurance.</div>
                         </li>
-                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></div>
-                            <div><strong class="block text-stone-800">Carbon Offsetting</strong> Every flight taken as part of our itineraries is offset through local reforestation projects in the Terai region.</div>
+                        <li class="flex items-start"><div class="bg-amber-100 text-amber-700 p-2 rounded-full mr-4 mt-1"><span>✓</span></div>
+                            <div><strong class="block text-stone-800">Carbon Offsetting</strong> Every flight taken as part of our itineraries is offset through local reforestation projects.</div>
                         </li>
                     </ul>
                 </div>
                 <div class="reveal delay-100">
-                    <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=1000&auto=format&fit=crop" class="rounded-sm shadow-xl w-full object-cover h-[600px]" alt="Sherpa looking at mountains">
+                    <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=1000&auto=format&fit=crop" class="rounded-sm shadow-xl w-full object-cover h-[600px]" alt="Mountain landscape">
                 </div>
             </div>
         </section>
@@ -473,26 +525,8 @@
         <section class="pb-24 bg-stone-50">
             <div class="max-w-7xl mx-auto px-6">
                 <!-- Masonry-style CSS Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[250px]">
-                    <div class="reveal bg-stone-200 rounded-sm overflow-hidden md:col-span-2 md:row-span-2 relative group">
-                        <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=1200&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-6 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif text-xl">Dawn at Kala Patthar</h4></div>
-                    </div>
-                    <div class="reveal delay-100 bg-stone-200 rounded-sm overflow-hidden relative group">
-                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-4 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif">Sherpa Portrait</h4></div>
-                    </div>
-                    <div class="reveal delay-200 bg-stone-200 rounded-sm overflow-hidden relative group">
-                        <img src="https://images.unsplash.com/photo-1543637827-023a1a1ff134?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-4 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif">Suspension Bridges</h4></div>
-                    </div>
-                    <div class="reveal bg-stone-200 rounded-sm overflow-hidden relative group">
-                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                    </div>
-                    <div class="reveal delay-100 bg-stone-200 rounded-sm overflow-hidden md:col-span-2 relative group">
-                        <img src="https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=1200&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-6 w-full opacity-0 group-hover:opacity-100 transition-opacity"><h4 class="text-white font-serif text-xl">Thorong La Pass Approach</h4></div>
-                    </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[250px]" id="gallery-grid">
+                    <!-- Populated by JS -->
                 </div>
             </div>
         </section>
@@ -512,7 +546,7 @@
                             <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
                         </summary>
                         <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
-                            For our trekking itineraries (like EBC or Annapurna), no technical mountaineering experience is required. You do not need to know how to use ropes or crampons. However, a high level of physical fitness and stamina is absolutely essential due to long hiking days and high altitudes.
+                            For our trekking itineraries (like EBC or Annapurna), no technical mountaineering experience is required.
                         </div>
                     </details>
                     
@@ -522,7 +556,7 @@
                             <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
                         </summary>
                         <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
-                            Our itineraries are specifically designed with slow ascents and built-in acclimatization days to minimize risk. Our guides are trained in Wilderness First Aid, carry pulse oximeters to check your oxygen levels daily, and carry comprehensive medical kits. If severe symptoms occur, we facilitate immediate descent or helicopter evacuation.
+                            Our itineraries are specifically designed with slow ascents and built-in acclimatization days to minimize risk.
                         </div>
                     </details>
 
@@ -532,7 +566,7 @@
                             <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
                         </summary>
                         <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
-                            We use premium "teahouses" (mountain lodges) along the routes. While basic by Western city standards, they are cozy and warm. Rooms are typically twin-share. Food is hearty and plentiful, ranging from traditional Dal Bhat (lentil soup and rice) to pasta, potatoes, and soups. We ensure all food is prepared safely.
+                            We use premium "teahouses" (mountain lodges) along the routes. Rooms are typically twin-share. Food is hearty.
                         </div>
                     </details>
                     
@@ -542,7 +576,7 @@
                             <span class="text-amber-500 text-2xl group-open:rotate-45 transition-transform">+</span>
                         </summary>
                         <div class="p-6 pt-0 text-stone-600 border-t border-stone-200 mt-2">
-                            Yes. Most nationalities can obtain a visa on arrival at Tribhuvan International Airport in Kathmandu. You will need a passport valid for at least 6 months, passport-sized photos, and cash (USD) to pay the visa fee (approx $50 for 30 days).
+                            Yes. Most nationalities can obtain a visa on arrival at Tribhuvan International Airport in Kathmandu.
                         </div>
                     </details>
                 </div>
@@ -556,8 +590,8 @@
             <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
                 <div class="reveal">
                     <h1 class="text-4xl md:text-5xl font-serif text-stone-800 mb-6">Born from a reverence for the high peaks.</h1>
-                    <p class="text-stone-600 mb-6 leading-relaxed">Himalayan Discovery was founded by a team of veteran mountaineers and local Sherpa guides. We noticed a gap in the industry: travel was either too rugged, sacrificing safety and comfort, or too sterile, stripping away the raw beauty of the mountains.</p>
-                    <p class="text-stone-600 leading-relaxed">We bridge that gap. We offer premium, ethically sourced, and sustainably operated treks that honor the local environment while providing world-class logistical support.</p>
+                    <p class="text-stone-600 mb-6 leading-relaxed">Himalayan Discovery was founded by a team of veteran mountaineers and local Sherpa guides.</p>
+                    <p class="text-stone-600 leading-relaxed">We bridge that gap. We offer premium, ethically sourced, and sustainably operated treks that honor the local environment.</p>
                 </div>
                 <div class="reveal delay-100">
                     <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1000&auto=format&fit=crop" class="rounded-sm shadow-xl w-full" alt="Mountaineer">
@@ -572,22 +606,22 @@
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
                     <div class="reveal">
-                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop" class="w-48 h-48 rounded-full object-cover mx-auto mb-6 shadow-md grayscale hover:grayscale-0 transition-all duration-500">
+                        <div class="w-48 h-48 rounded-full bg-stone-200 mx-auto mb-6"></div>
                         <h3 class="text-xl font-serif font-semibold">David Ridge</h3>
                         <p class="text-amber-600 text-sm mb-3">Founder & Lead Guide</p>
                         <p class="text-stone-600 text-sm">Summited Everest 4 times. Oversees all high-altitude logistics.</p>
                     </div>
                     <div class="reveal delay-100">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop" class="w-48 h-48 rounded-full object-cover mx-auto mb-6 shadow-md grayscale hover:grayscale-0 transition-all duration-500">
+                        <div class="w-48 h-48 rounded-full bg-stone-200 mx-auto mb-6"></div>
                         <h3 class="text-xl font-serif font-semibold">Elena Rostova</h3>
                         <p class="text-amber-600 text-sm mb-3">Expedition Coordinator</p>
                         <p class="text-stone-600 text-sm">Ensures seamless travel, permits, and luxury base camp setups.</p>
                     </div>
                     <div class="reveal delay-200">
-                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop" class="w-48 h-48 rounded-full object-cover mx-auto mb-6 shadow-md grayscale hover:grayscale-0 transition-all duration-500">
+                        <div class="w-48 h-48 rounded-full bg-stone-200 mx-auto mb-6"></div>
                         <h3 class="text-xl font-serif font-semibold">Pasang Sherpa</h3>
                         <p class="text-amber-600 text-sm mb-3">Head of Local Operations</p>
-                        <p class="text-stone-600 text-sm">Born in Namche Bazaar. Leads our local crew and cultural immersion.</p>
+                        <p class="text-stone-600 text-sm">Born in Namche Bazaar. Leads our local crew.</p>
                     </div>
                 </div>
             </div>
@@ -654,14 +688,14 @@
         </section>
     </main>
 
-    <!-- FOOTER (Contains links to all 10 pages) -->
+    <!-- FOOTER -->
     <footer class="bg-stone-900 text-stone-400 py-16 border-t border-stone-800">
         <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
             <div class="col-span-1 md:col-span-2">
                 <a href="#" onclick="navigate('home')" class="font-serif text-2xl font-bold tracking-wider text-amber-500 mb-4 inline-block">
                     Himalayan<span class="text-white">Discovery</span>
                 </a>
-                <p class="text-sm mt-4 max-w-sm">Elevating the standard of high-altitude trekking. Sustainable, premium, and deeply authentic journeys to the roof of the world.</p>
+                <p class="text-sm mt-4 max-w-sm">Elevating the standard of high-altitude trekking. Sustainable, premium, and deeply authentic journeys.</p>
             </div>
             <div>
                 <h4 class="text-white font-serif font-semibold mb-4">Explore</h4>
@@ -683,18 +717,62 @@
                 </ul>
             </div>
         </div>
-        <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-stone-800 text-xs text-center flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-stone-800 text-xs text-center">
             <p>&copy; 2026 Himalayan Discovery. All rights reserved.</p>
-            <div class="flex space-x-6">
-                <a href="#" class="hover:text-amber-500">Instagram</a>
-                <a href="#" class="hover:text-amber-500">Facebook</a>
-            </div>
         </div>
     </footer>
 
     <!-- JS LOGIC -->
     <script>
-        // 1. ROUTING
+        const ADMIN_PASSWORD = 'admin123'; // Change this to a secure password
+        let isAdminLoggedIn = false;
+
+        // Initialize data from localStorage
+        function initData() {
+            if (!localStorage.getItem('destinations')) {
+                const defaultDestinations = [
+                    { id: 1, name: 'Everest Base Camp', description: 'Follow the footsteps of legends to the base of the world\'s highest peak.', difficulty: 'challenging', days: 14, price: 2400, image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=800&auto=format&fit=crop' },
+                    { id: 2, name: 'Annapurna Circuit', description: 'Cross the mighty Thorong La Pass. Journey from jungle valleys to arid high-altitude deserts.', difficulty: 'challenging', days: 16, price: 2100, image: 'https://images.unsplash.com/photo-1585421526437-02488a0963ce?q=80&w=800&auto=format&fit=crop' },
+                    { id: 3, name: 'Upper Mustang', description: 'Explore the forbidden kingdom. Ancient monasteries, cliff dwellings, and stark Tibetan landscapes.', difficulty: 'moderate', days: 12, price: 2800, image: 'https://images.unsplash.com/photo-1605640840469-650a255959aa?q=80&w=800&auto=format&fit=crop' }
+                ];
+                localStorage.setItem('destinations', JSON.stringify(defaultDestinations));
+            }
+
+            if (!localStorage.getItem('images')) {
+                const defaultImages = [
+                    { id: 1, title: 'Mountain Summit', url: 'https://images.unsplash.com/photo-1522163182402-834f871fd851?q=80&w=1200&auto=format&fit=crop', category: 'gallery' },
+                    { id: 2, title: 'Scenic Valley', url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop', category: 'gallery' },
+                    { id: 3, title: 'Alpine Peak', url: 'https://images.unsplash.com/photo-1543637827-023a1a1ff134?q=80&w=800&auto=format&fit=crop', category: 'featured' }
+                ];
+                localStorage.setItem('images', JSON.stringify(defaultImages));
+            }
+        }
+        initData();
+
+        // Get destinations from localStorage
+        function getDestinations() {
+            return JSON.parse(localStorage.getItem('destinations') || '[]');
+        }
+
+        // Get images from localStorage
+        function getImages() {
+            return JSON.parse(localStorage.getItem('images') || '[]');
+        }
+
+        // Save destinations to localStorage
+        function saveDestinations(destinations) {
+            localStorage.setItem('destinations', JSON.stringify(destinations));
+            renderDestinations();
+            renderFeaturedGrid();
+        }
+
+        // Save images to localStorage
+        function saveImages(images) {
+            localStorage.setItem('images', JSON.stringify(images));
+            renderGallery();
+        }
+
+        // ROUTING
         function navigate(pageId) {
             document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
             const target = document.getElementById(pageId);
@@ -702,12 +780,11 @@
             window.scrollTo(0, 0);
             setTimeout(initAnimations, 50);
             
-            // Close mobile menu
             document.getElementById('mobile-menu').classList.add('hidden');
             document.getElementById('mobile-menu').classList.remove('flex', 'opacity-100');
         }
 
-        // 2. MOBILE MENU TOGGLE
+        // MOBILE MENU
         document.getElementById('mobile-menu-btn').addEventListener('click', () => {
             const menu = document.getElementById('mobile-menu');
             if (menu.classList.contains('hidden')) {
@@ -723,14 +800,14 @@
             }
         });
 
-        // 3. STICKY HEADER
+        // STICKY HEADER
         const header = document.getElementById('main-header');
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) header.classList.add('header-scrolled');
             else header.classList.remove('header-scrolled');
         });
 
-        // 4. ANIMATIONS
+        // ANIMATIONS
         function initAnimations() {
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -745,7 +822,267 @@
         }
         initAnimations();
 
-        // 5. DESTINATIONS FILTER
+        // ADMIN FUNCTIONS
+        function toggleAdminPanel() {
+            if (isAdminLoggedIn) {
+                closeAdminPanel();
+            } else {
+                document.getElementById('admin-login-modal').classList.add('show');
+            }
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-login-modal').classList.remove('show');
+                document.getElementById('admin-password').value = '';
+                openAdminPanel();
+            } else {
+                alert('Invalid password');
+            }
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('admin-login-modal').classList.remove('show');
+            document.getElementById('admin-password').value = '';
+        }
+
+        function openAdminPanel() {
+            navigate('admin-panel');
+            renderDestinationsList();
+            renderImagesList();
+        }
+
+        function closeAdminPanel() {
+            isAdminLoggedIn = false;
+            navigate('home');
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                btn.classList.remove('border-amber-600');
+                btn.classList.add('border-transparent');
+            });
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            event.target.classList.remove('border-transparent');
+            event.target.classList.add('border-amber-600');
+        }
+
+        // DESTINATIONS MANAGEMENT
+        function renderDestinationsList() {
+            const tbody = document.getElementById('destinations-list');
+            const destinations = getDestinations();
+            tbody.innerHTML = destinations.map(dest => `
+                <tr>
+                    <td class="font-medium">${dest.name}</td>
+                    <td><span class="badge ${dest.difficulty === 'moderate' ? 'badge-success' : 'badge-danger'}">${dest.difficulty}</span></td>
+                    <td>${dest.days} days</td>
+                    <td>$${dest.price}</td>
+                    <td class="flex gap-2">
+                        <button onclick="editDestination(${dest.id})" class="btn-sm bg-amber-600 text-white hover:bg-amber-700 rounded-sm transition">Edit</button>
+                        <button onclick="deleteDestination(${dest.id})" class="btn-sm bg-red-600 text-white hover:bg-red-700 rounded-sm transition">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openDestinationModal(mode, id = null) {
+            document.getElementById('destination-form').reset();
+            document.getElementById('dest-id').value = '';
+            
+            if (mode === 'edit' && id) {
+                const destinations = getDestinations();
+                const dest = destinations.find(d => d.id === id);
+                if (dest) {
+                    document.getElementById('dest-modal-title').textContent = 'Edit Destination';
+                    document.getElementById('dest-id').value = dest.id;
+                    document.getElementById('dest-name').value = dest.name;
+                    document.getElementById('dest-description').value = dest.description;
+                    document.getElementById('dest-difficulty').value = dest.difficulty;
+                    document.getElementById('dest-days').value = dest.days;
+                    document.getElementById('dest-price').value = dest.price;
+                    document.getElementById('dest-image').value = dest.image;
+                }
+            } else {
+                document.getElementById('dest-modal-title').textContent = 'Add Destination';
+            }
+            document.getElementById('destination-modal').classList.add('show');
+        }
+
+        function closeDestinationModal() {
+            document.getElementById('destination-modal').classList.remove('show');
+        }
+
+        function editDestination(id) {
+            openDestinationModal('edit', id);
+        }
+
+        function deleteDestination(id) {
+            if (confirm('Are you sure you want to delete this destination?')) {
+                let destinations = getDestinations();
+                destinations = destinations.filter(d => d.id !== id);
+                saveDestinations(destinations);
+            }
+        }
+
+        document.getElementById('destination-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const destinations = getDestinations();
+            const id = parseInt(document.getElementById('dest-id').value);
+            
+            const newDest = {
+                id: id || Math.max(0, ...destinations.map(d => d.id)) + 1,
+                name: document.getElementById('dest-name').value,
+                description: document.getElementById('dest-description').value,
+                difficulty: document.getElementById('dest-difficulty').value,
+                days: parseInt(document.getElementById('dest-days').value),
+                price: parseInt(document.getElementById('dest-price').value),
+                image: document.getElementById('dest-image').value
+            };
+
+            if (id) {
+                const index = destinations.findIndex(d => d.id === id);
+                destinations[index] = newDest;
+            } else {
+                destinations.push(newDest);
+            }
+
+            saveDestinations(destinations);
+            closeDestinationModal();
+        });
+
+        // IMAGES MANAGEMENT
+        function renderImagesList() {
+            const grid = document.getElementById('images-list');
+            const images = getImages();
+            grid.innerHTML = images.map(img => `
+                <div class="bg-white rounded-sm shadow-sm overflow-hidden">
+                    <img src="${img.url}" alt="${img.title}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <p class="font-medium text-stone-800 mb-2">${img.title}</p>
+                        <p class="text-xs text-stone-600 mb-3">${img.category}</p>
+                        <div class="flex gap-2">
+                            <button onclick="editImage(${img.id})" class="flex-1 btn-sm bg-amber-600 text-white hover:bg-amber-700 rounded-sm transition">Edit</button>
+                            <button onclick="deleteImage(${img.id})" class="flex-1 btn-sm bg-red-600 text-white hover:bg-red-700 rounded-sm transition">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openImageModal(mode, id = null) {
+            document.getElementById('image-form').reset();
+            document.getElementById('image-id').value = '';
+            
+            if (mode === 'edit' && id) {
+                const images = getImages();
+                const img = images.find(i => i.id === id);
+                if (img) {
+                    document.getElementById('image-modal-title').textContent = 'Edit Image';
+                    document.getElementById('image-id').value = img.id;
+                    document.getElementById('image-title').value = img.title;
+                    document.getElementById('image-url').value = img.url;
+                    document.getElementById('image-category').value = img.category;
+                }
+            } else {
+                document.getElementById('image-modal-title').textContent = 'Add Image';
+            }
+            document.getElementById('image-modal').classList.add('show');
+        }
+
+        function closeImageModal() {
+            document.getElementById('image-modal').classList.remove('show');
+        }
+
+        function editImage(id) {
+            openImageModal('edit', id);
+        }
+
+        function deleteImage(id) {
+            if (confirm('Are you sure you want to delete this image?')) {
+                let images = getImages();
+                images = images.filter(i => i.id !== id);
+                saveImages(images);
+            }
+        }
+
+        document.getElementById('image-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const images = getImages();
+            const id = parseInt(document.getElementById('image-id').value);
+            
+            const newImg = {
+                id: id || Math.max(0, ...images.map(i => i.id)) + 1,
+                title: document.getElementById('image-title').value,
+                url: document.getElementById('image-url').value,
+                category: document.getElementById('image-category').value
+            };
+
+            if (id) {
+                const index = images.findIndex(i => i.id === id);
+                images[index] = newImg;
+            } else {
+                images.push(newImg);
+            }
+
+            saveImages(images);
+            closeImageModal();
+        });
+
+        // RENDER DESTINATIONS
+        function renderDestinations() {
+            const grid = document.getElementById('destinations-grid');
+            const destinations = getDestinations();
+            grid.innerHTML = destinations.map((dest, idx) => `
+                <div class="dest-card ${dest.difficulty} bg-white rounded-sm shadow-sm overflow-hidden reveal flex flex-col" style="animation-delay: ${idx * 100}ms">
+                    <div class="h-64 overflow-hidden"><img src="${dest.image}" class="w-full h-full object-cover"></div>
+                    <div class="p-8 flex-grow flex flex-col">
+                        <span class="text-xs font-bold uppercase text-${dest.difficulty === 'moderate' ? 'amber' : 'red'}-600 tracking-wider mb-2">${dest.difficulty.charAt(0).toUpperCase() + dest.difficulty.slice(1)} • ${dest.days} Days</span>
+                        <h3 class="text-2xl font-serif mb-3">${dest.name}</h3>
+                        <p class="text-stone-600 text-sm mb-6 flex-grow">${dest.description}</p>
+                        <div class="flex justify-between items-center mt-auto">
+                            <span class="font-serif text-lg text-stone-800">$${dest.price}</span>
+                            <button onclick="navigate('trek-details')" class="text-amber-600 hover:text-amber-800 font-medium text-sm transition">View Details &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // RENDER FEATURED GRID
+        function renderFeaturedGrid() {
+            const grid = document.getElementById('featured-grid');
+            const destinations = getDestinations().slice(0, 3);
+            grid.innerHTML = destinations.map((dest, idx) => `
+                <div class="bg-white rounded-sm shadow-sm overflow-hidden group reveal cursor-pointer" onclick="navigate('trek-details')" style="animation-delay: ${idx * 100}ms">
+                    <div class="relative h-72 overflow-hidden">
+                        <img src="${dest.image}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+                        <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/80 to-transparent w-full p-6 text-white">
+                            <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">${dest.days} Days</span>
+                            <h3 class="text-2xl font-serif mt-1">${dest.name}</h3>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // RENDER GALLERY
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const images = getImages();
+            grid.innerHTML = images.map((img, idx) => `
+                <div class="reveal bg-stone-200 rounded-sm overflow-hidden relative group ${idx === 0 ? 'md:col-span-2 md:row-span-2' : ''}" style="animation-delay: ${idx * 100}ms">
+                    <img src="${img.url}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute bottom-0 left-0 bg-gradient-to-t from-stone-900/90 to-transparent p-6 w-full opacity-0 group-hover:opacity-100 transition-opacity">
+                        <h4 class="text-white font-serif font-semibold">${img.title}</h4>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // DESTINATIONS FILTER
         const filterBtns = document.querySelectorAll('.filter-btn');
         const destCards = document.querySelectorAll('.dest-card');
 
@@ -759,7 +1096,7 @@
                 btn.classList.add('bg-stone-800', 'text-white');
 
                 const filter = btn.getAttribute('data-filter');
-                destCards.forEach(card => {
+                document.querySelectorAll('.dest-card').forEach(card => {
                     if (filter === 'all' || card.classList.contains(filter)) {
                         card.style.display = 'flex';
                         setTimeout(() => card.classList.add('active'), 10);
@@ -771,10 +1108,10 @@
             });
         });
 
-        // 6. FORM VALIDATION HELPER
+        // EMAIL VALIDATION
         const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         
-        // 6a. Booking Form
+        // BOOKING FORM
         document.getElementById('booking-form').addEventListener('submit', (e) => {
             e.preventDefault();
             let isValid = true;
@@ -800,7 +1137,7 @@
             }
         });
 
-        // 6b. Contact Form
+        // CONTACT FORM
         document.getElementById('contact-form').addEventListener('submit', (e) => {
             e.preventDefault();
             let isValid = true;
@@ -821,6 +1158,11 @@
                 e.target.reset();
             }
         });
+
+        // Initial render
+        renderDestinations();
+        renderFeaturedGrid();
+        renderGallery();
     </script>
 </body>
 </html>
